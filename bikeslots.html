@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Parking Slots</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+            background-color: white;
+            font-family: Arial, sans-serif;
+        }
+        .instruction {
+            text-align: center;
+            margin-top: 5%;
+            font-size: 18px;
+        }
+        h3 {
+            font-size: 30px;
+            font-weight: bold;
+            color: rgb(31, 144, 205);
+            text-decoration: underline;
+        }
+        #parking-lot {
+            display: grid;
+            grid-template-columns: repeat(4, 100px);
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        .slot {
+            width: 100px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 10px;
+            color: white;
+        }
+        .empty {
+            background-color: green;
+        }
+        .occupied {
+            background-color: red;
+            cursor: not-allowed;
+        }
+    </style>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+    <center>
+        <div class="instruction">
+            <h3>Bike Slots</h3>
+            <p>1. Click a green slot to book.</p>
+            <p>2. Red slot means it's already booked.</p>
+        </div>
+    </center>
+    
+    <div id="parking-lot"></div>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", async function () {
+        const parkingLot = document.getElementById("parking-lot");
+        const totalSlots = 12;
+        const response = await fetch("http://localhost:5000/slots");
+        const bookedSlots = await response.json();
+        const bookedSlotNumbers = bookedSlots.map(slot => slot.slotNumber);
+
+        for (let i = 1; i <= totalSlots; i++) {
+            let slot = document.createElement("div");
+            slot.classList.add("slot");
+            slot.id = "space" + i;
+            slot.innerText = `Slot ${i}`;
+
+            if (bookedSlotNumbers.includes(i)) {
+                slot.classList.add("occupied");
+                slot.innerText += " (Booked)";
+            } else {
+                slot.classList.add("empty");
+                slot.addEventListener("click", function () {
+                    if (slot.classList.contains("empty")) {
+                        makePayment(i);
+                    }
+                });
+            }
+
+            parkingLot.appendChild(slot);
+        }
+    });
+
+    async function makePayment(spaceNumber) {
+        const response = await fetch("http://localhost:5000/create-order", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ amount: 500, currency: "INR" })
+        });
+        const order = await response.json();
+
+        const options = {
+            key: "rzp_test_7Bi9gjKX6ISNT1", 
+            amount: order.amount,
+            currency: order.currency,
+            name: "Smart Parking Payment",
+            description: `Payment for Slot ${spaceNumber}`,
+            order_id: order.id,
+            handler: async function (response) {
+                alert(`Payment Successful for Slot ${spaceNumber}.`);
+                await markSlotAsBooked(spaceNumber);
+            },
+            prefill: { name: "Test User", email: "test@example.com", contact: "9876543210" },
+            theme: { color: "#3399cc" }
+        };
+        const rzp = new Razorpay(options);
+        rzp.open();
+    }
+
+    async function markSlotAsBooked(spaceNumber) {
+        await fetch("http://localhost:5000/book-slot", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ slotNumber: spaceNumber })
+        });
+        const slot = document.getElementById(`space${spaceNumber}`);
+        slot.classList.remove("empty");
+        slot.classList.add("occupied");
+        slot.innerText = `Slot ${spaceNumber} (Booked)`;
+    }
+    </script>
+</body>
+</html>

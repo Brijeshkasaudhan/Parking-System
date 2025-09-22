@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login Page</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #89f7fe 0%, #66a6ff 100%);
+    }
+
+    .container {
+      background-color: #ffffff;
+      width: 400px;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+      text-align: center;
+    }
+
+    h2 {
+      color: #333;
+      margin-bottom: 20px;
+    }
+
+    img {
+      width: 100px;
+      height: auto;
+      margin-bottom: 20px;
+    }
+
+    form div {
+      margin: 10px 0;
+      text-align: left;
+    }
+
+    input {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 16px;
+      margin-top: 4px;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      background-color: #4285f4;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #3367d6;
+    }
+
+    .google {
+      margin-top: 20px;
+    }
+
+    .google a img {
+      width: 30px;
+      margin: 0 5px;
+      transition: transform 0.2s;
+    }
+
+    .google a img:hover {
+      transform: scale(1.2);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Login Page</h2>
+    <img src="car.jpg" alt="Car">
+    <form id="loginForm">
+      <div>
+        <label><b>Name:</b></label>
+        <input type="text" name="name" required>
+      </div>
+      <div>
+        <label><b>Age:</b></label>
+        <input type="number" name="age" required>
+      </div>
+      <div>
+        <label><b>Phone:</b></label>
+        <input type="text" name="phone" required>
+      </div>
+      <div>
+        <label><b>Email:</b></label>
+        <input type="email" name="email" required>
+      </div>
+      <div>
+        <label><b>Vehicle No:</b></label>
+        <input type="text" name="vehicle" required>
+      </div>
+      <button type="submit">SUBMIT</button>
+    </form>
+    <div class="google">
+      <a href="https://www.google.com"><img src="OIP.jpeg" alt="Google"></a>
+      <a href="#"><img src="OIP (1).jpeg" alt="Other"></a>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById("loginForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+
+      const formData = {
+        name: this.name.value,
+        age: this.age.value,
+        phone: this.phone.value,
+        email: this.email.value,
+        vehicle: this.vehicle.value
+      };
+
+      try {
+        const res = await fetch("http://localhost:3000/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(formData)
+        });
+
+        const result = await res.json();
+        if (result.success) {
+          window.location.href = "park.html";
+        } else {
+          alert("Submission failed.");
+        }
+      } catch (err) {
+        console.error("Error submitting form:", err);
+        alert("Server error.");
+      }
+    });
+  </script>
+</body>
+</html>
